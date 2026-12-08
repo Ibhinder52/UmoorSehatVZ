@@ -1,0 +1,32 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches:
+    - main
+
+#env:
+  #AWS_REGION: ap-south-1
+ # ECR_REPO: 223700470790.dkr.ecr.ap-south-1.amazonaws.com/fresha-api
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    #- name: Checkout Code
+    #  uses: actions/checkout@v4
+   
+    - name: Deploy to Remote Server
+      uses: appleboy/ssh-action@v0.1.8
+      with:
+        host: ec2-65-1-203-54.ap-south-1.compute.amazonaws.com
+        username: ubuntu
+        key: ${{ secrets.EC2_PEM }} 
+        script: |
+          cd /home/ubuntu/UmoorSehatVZ
+          git pull
+          docker build -t umoorsehatvz:latest .
+          docker stop umoorsehatvz || true
+          docker rm umoorsehatvz || true
+          docker run -d --name umoorsehatvz --restart unless-stopped -p 8808:8080 umoorsehatvz:latest
