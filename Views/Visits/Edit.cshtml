@@ -1,0 +1,92 @@
+@model DoctorVisit
+@{
+    ViewData["Title"] = "Edit Doctor Visit";
+    var doctors = ViewBag.Doctors as List<Doctor> ?? new();
+    var medicalIssues = ViewBag.MedicalIssues as List<MedicalIssue> ?? new();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Edit Doctor Visit</h5>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="VisitDate" class="form-label fw-semibold"></label>
+                            <input asp-for="VisitDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="ItsNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="ItsNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Age" class="form-label fw-semibold"></label>
+                            <input asp-for="Age" type="number" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PatientName" class="form-label fw-semibold"></label>
+                            <input asp-for="PatientName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="DoctorId" class="form-label fw-semibold"></label>
+                            <select asp-for="DoctorId" class="form-select">
+                                <option value="">-- Select Doctor --</option>
+                                @foreach (var d in doctors)
+                                {
+                                    <option value="@d.Id">@d.FullName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="MedicalIssueId" class="form-label fw-semibold"></label>
+                            <select asp-for="MedicalIssueId" class="form-select">
+                                <option value="">-- Select Bimari --</option>
+                                @foreach (var m in medicalIssues)
+                                {
+                                    <option value="@m.Id">@m.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="BimariText" class="form-label fw-semibold"></label>
+                            <input asp-for="BimariText" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Remarks" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Remarks" rows="3" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-2">
+                                <input asp-for="RevisitRequired" class="form-check-input" />
+                                <label asp-for="RevisitRequired" class="form-check-label fw-semibold"></label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="RevisitDate" class="form-label fw-semibold"></label>
+                            <input asp-for="RevisitDate" type="date" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-2">
+                                <input asp-for="RevisitCompleted" class="form-check-input" />
+                                <label asp-for="RevisitCompleted" class="form-check-label fw-semibold"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-us-green">Update Visit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

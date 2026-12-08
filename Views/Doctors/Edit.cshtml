@@ -1,0 +1,74 @@
+@model Doctor
+@{
+    ViewData["Title"] = "Edit Doctor";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">Edit Doctor</h5>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label fw-semibold"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Specialization" class="form-label fw-semibold"></label>
+                            <input asp-for="Specialization" class="form-control" />
+                            <span asp-validation-for="Specialization" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="WhatsAppNumber" class="form-label fw-semibold"></label>
+                            <input asp-for="WhatsAppNumber" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Email" class="form-label fw-semibold"></label>
+                            <input asp-for="Email" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="VisitSchedule" class="form-label fw-semibold"></label>
+                            <input asp-for="VisitSchedule" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ClinicLocation" class="form-label fw-semibold"></label>
+                            <input asp-for="ClinicLocation" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Notes" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Notes" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input asp-for="ShowInDirectory" class="form-check-input" />
+                                <label asp-for="ShowInDirectory" class="form-check-label"></label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-light border">Cancel</a>
+                        <button type="submit" class="btn btn-us-green">Update Doctor</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

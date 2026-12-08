@@ -1,0 +1,509 @@
+@model UnifiedEntryViewModel
+@{
+    ViewData["Title"] = "New Entry (Doctor Visit / Umoor Sehhat Event)";
+    var doctors = ViewBag.Doctors as List<Doctor> ?? new();
+    var medicalIssues = ViewBag.MedicalIssues as List<MedicalIssue> ?? new();
+    var eventsList = ViewBag.Events as List<UmoorEvent> ?? new();
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-9 col-lg-10">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="~/images/logo.png" alt="Umoor Sehhat" style="height: 44px;" />
+                    <div>
+                        <h4 class="mb-0 fw-bold text-dark">New Umoor Sehhat Entry</h4>
+                        <small class="text-muted">Select Doctor Visit or Umoor Sehhat Event from the first dropdown</small>
+                    </div>
+                </div>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" id="unifiedEntryForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <!-- First Dropdown + Shared Date -->
+                    <div class="p-3 rounded-3 mb-4" style="background: #eef7f1; border: 1px solid #cce3d2;">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-7">
+                                <label asp-for="EntryType" class="form-label fw-bold text-success">
+                                    <i class="bi bi-ui-checks-grid me-1"></i>Entry Type (Select Activity) *
+                                </label>
+                                <select asp-for="EntryType" id="entryTypeDropdown" class="form-select form-select-lg fw-semibold border-success">
+                                    <option value="DoctorVisit">Doctor Visit (Weekly Thrice Clinic)</option>
+                                    <option value="UmoorSehhatEvent">Umoor Sehhat Event</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label asp-for="Date" class="form-label fw-bold text-success">Date *</label>
+                                <input asp-for="Date" type="date" class="form-control form-control-lg" />
+                                <span asp-validation-for="Date" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 1: DOCTOR VISIT -->
+                    <div id="doctorVisitSection">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                            <h5 class="mb-0 fw-bold text-success"><i class="bi bi-clipboard2-pulse me-2"></i>Doctor Visit Details</h5>
+                            <span class="badge us-badge-green">Weekly Thrice OPD</span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="VisitItsNumber" class="form-label fw-semibold">ITS Number *</label>
+                                <div class="input-group">
+                                    <input asp-for="VisitItsNumber" id="visitItsInput" class="form-control" placeholder="e.g. 30451278" />
+                                    <button type="button" class="btn btn-outline-us-green" id="lookupVisitPatientBtn" title="Lookup Patient by ITS">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                                <small id="visitPatientHint" class="text-muted"></small>
+                                <span asp-validation-for="VisitItsNumber" class="text-danger small d-block"></span>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label asp-for="VisitPatientName" class="form-label fw-semibold">Name *</label>
+                                <input asp-for="VisitPatientName" id="visitNameInput" class="form-control" placeholder="Patient full name" />
+                                <span asp-validation-for="VisitPatientName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="VisitAge" class="form-label fw-semibold">Age *</label>
+                                <input asp-for="VisitAge" id="visitAgeInput" type="number" min="0" max="120" class="form-control" placeholder="Age" />
+                                <span asp-validation-for="VisitAge" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="VisitPhoneNumber" class="form-label fw-semibold">Phone / WhatsApp</label>
+                                <input asp-for="VisitPhoneNumber" id="visitPhoneInput" class="form-control" placeholder="For revisit reminder" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="DoctorId" class="form-label fw-semibold">Doctor</label>
+                                <select asp-for="DoctorId" class="form-select">
+                                    <option value="">-- Select Doctor --</option>
+                                    @foreach (var doc in doctors)
+                                    {
+                                        <option value="@doc.Id">@doc.FullName (@doc.Specialization)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="MedicalIssueId" class="form-label fw-semibold">Bimari (Medical Issue)</label>
+                                <div class="input-group">
+                                    <select asp-for="MedicalIssueId" id="bimariDropdown" class="form-select">
+                                        <option value="">-- Select Bimari --</option>
+                                        @foreach (var issue in medicalIssues)
+                                        {
+                                            <option value="@issue.Id">@issue.Name</option>
+                                        }
+                                    </select>
+                                    <button type="button" class="btn btn-outline-us-green" data-bs-toggle="modal" data-bs-target="#quickBimariModal" title="Add New Bimari">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="CustomBimari" class="form-label fw-semibold">Additional Bimari / Symptoms Note (optional)</label>
+                                <input asp-for="CustomBimari" class="form-control" placeholder="If other bimari or specific symptoms..." />
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="Remarks" class="form-label fw-semibold">Remarks</label>
+                                <textarea asp-for="Remarks" rows="3" class="form-control" placeholder="Diagnosis, medicines prescribed, doctor notes..."></textarea>
+                            </div>
+
+                            <!-- Revisit Yes/No + Conditional Revisit Date -->
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="row g-3 align-items-center">
+                                        <div class="col-md-5">
+                                            <label asp-for="RevisitOption" class="form-label fw-bold mb-1">Revisit Required?</label>
+                                            <select asp-for="RevisitOption" id="revisitDropdown" class="form-select">
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes (Schedule Revisit &amp; Reminder)</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-7" id="revisitDateWrapper" style="display: none;">
+                                            <label asp-for="RevisitDate" class="form-label fw-bold text-danger mb-1">
+                                                <i class="bi bi-calendar-check me-1"></i>Revisit Date *
+                                            </label>
+                                            <input asp-for="RevisitDate" id="revisitDateInput" type="date" class="form-control" />
+                                            <small class="text-muted">Patient will appear in Revisit Reminders so you can send a WhatsApp/SMS reminder.</small>
+                                            <span asp-validation-for="RevisitDate" class="text-danger small d-block"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: UMOOR SEHHAT EVENT -->
+                    <div id="umoorEventSection" style="display: none;">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                            <h5 class="mb-0 fw-bold text-success"><i class="bi bi-calendar-heart me-2"></i>Umoor Sehhat Event Entry</h5>
+                            <button type="button" class="btn btn-sm btn-us-gold" data-bs-toggle="modal" data-bs-target="#quickEventModal">
+                                <i class="bi bi-plus-circle me-1"></i>Create Event
+                            </button>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label asp-for="UmoorEventId" class="form-label fw-semibold">Select Umoor Sehhat Event *</label>
+                                <div class="input-group">
+                                    <select asp-for="UmoorEventId" id="eventDropdown" class="form-select">
+                                        <option value="">-- Choose an Event --</option>
+                                        @foreach (var ev in eventsList)
+                                        {
+                                            <option value="@ev.Id">@ev.EventName (@ev.EventDate.ToString("dd MMM yyyy"))</option>
+                                        }
+                                    </select>
+                                    <button type="button" class="btn btn-outline-us-green" data-bs-toggle="modal" data-bs-target="#quickEventModal">
+                                        <i class="bi bi-plus-lg me-1"></i>Create Event
+                                    </button>
+                                </div>
+                                <span asp-validation-for="UmoorEventId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="EventItsNumber" class="form-label fw-semibold">ITS No *</label>
+                                <div class="input-group">
+                                    <input asp-for="EventItsNumber" id="eventItsInput" class="form-control" placeholder="e.g. 30451278" />
+                                    <button type="button" class="btn btn-outline-us-green" id="lookupEventPatientBtn" title="Lookup Patient by ITS">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                                <small id="eventPatientHint" class="text-muted"></small>
+                                <span asp-validation-for="EventItsNumber" class="text-danger small d-block"></span>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label asp-for="EventParticipantName" class="form-label fw-semibold">Name *</label>
+                                <input asp-for="EventParticipantName" id="eventNameInput" class="form-control" placeholder="Participant full name" />
+                                <span asp-validation-for="EventParticipantName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label asp-for="EventAge" class="form-label fw-semibold">Age *</label>
+                                <input asp-for="EventAge" id="eventAgeInput" type="number" min="0" max="120" class="form-control" placeholder="Age" />
+                                <span asp-validation-for="EventAge" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="EventPhoneNumber" class="form-label fw-semibold">Phone / WhatsApp</label>
+                                <input asp-for="EventPhoneNumber" id="eventPhoneInput" class="form-control" placeholder="Contact number" />
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="EventDescription" class="form-label fw-semibold">Description</label>
+                                <textarea asp-for="EventDescription" rows="2" class="form-control" placeholder="Screening observations, notes, consultation summary..."></textarea>
+                            </div>
+
+                            <!-- Dynamic Custom Fields ("Add new field") -->
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 border bg-light">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <h6 class="fw-bold mb-0"><i class="bi bi-sliders me-1 text-success"></i>Additional / Custom Fields</h6>
+                                            <small class="text-muted">Event template fields load automatically; click "Add New Field" for extra data.</small>
+                                        </div>
+                                        <button type="button" id="addCustomFieldBtn" class="btn btn-sm btn-us-green">
+                                            <i class="bi bi-plus-circle me-1"></i>Add New Field
+                                        </button>
+                                    </div>
+                                    <div id="dynamicFieldsContainer" class="row g-2 mt-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-light border px-4">Cancel</a>
+                        <button type="submit" class="btn btn-us-green px-4 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>Save Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Create Event Modal -->
+<div class="modal fade" id="quickEventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-calendar-plus me-2"></i>Create Umoor Sehhat Event</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Event Name *</label>
+                    <input type="text" id="qeName" class="form-control" placeholder="e.g. Eye & Dental Screening Camp" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Event Date *</label>
+                    <input type="date" id="qeDate" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Location / Venue</label>
+                    <input type="text" id="qeLocation" class="form-control" placeholder="e.g. Jamaat Khana Hall" />
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea id="qeDescription" rows="2" class="form-control"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="saveQuickEventBtn" class="btn btn-us-green">Create &amp; Select Event</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Add Bimari Modal -->
+<div class="modal fade" id="quickBimariModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h6 class="modal-title"><i class="bi bi-heart-pulse me-1"></i>Add New Bimari</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label class="form-label fw-semibold">Bimari Name *</label>
+                    <input type="text" id="qbName" class="form-control" placeholder="e.g. Migraine" />
+                </div>
+                <div>
+                    <label class="form-label fw-semibold">Category</label>
+                    <input type="text" id="qbCategory" class="form-control" value="General" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="saveQuickBimariBtn" class="btn btn-us-green btn-sm">Add &amp; Select</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const entryTypeDropdown = document.getElementById('entryTypeDropdown');
+            const doctorVisitSection = document.getElementById('doctorVisitSection');
+            const umoorEventSection = document.getElementById('umoorEventSection');
+            const revisitDropdown = document.getElementById('revisitDropdown');
+            const revisitDateWrapper = document.getElementById('revisitDateWrapper');
+            const eventDropdown = document.getElementById('eventDropdown');
+            const dynamicFieldsContainer = document.getElementById('dynamicFieldsContainer');
+
+            function toggleEntrySections() {
+                const isVisit = entryTypeDropdown.value === 'DoctorVisit';
+                doctorVisitSection.style.display = isVisit ? 'block' : 'none';
+                umoorEventSection.style.display = isVisit ? 'none' : 'block';
+            }
+
+            function toggleRevisitDate() {
+                revisitDateWrapper.style.display = revisitDropdown.value === 'Yes' ? 'block' : 'none';
+            }
+
+            entryTypeDropdown.addEventListener('change', toggleEntrySections);
+            revisitDropdown.addEventListener('change', toggleRevisitDate);
+            toggleEntrySections();
+            toggleRevisitDate();
+
+            // Patient lookup by ITS Number
+            async function lookupPatient(itsVal, nameEl, ageEl, phoneEl, hintEl) {
+                if (!itsVal || !itsVal.trim()) return;
+                try {
+                    const res = await fetch(`/Entries/LookupPatient?itsNumber=${encodeURIComponent(itsVal.trim())}`);
+                    const data = await res.json();
+                    if (data.found) {
+                        if (!nameEl.value) nameEl.value = data.fullName;
+                        if (!ageEl.value) ageEl.value = data.age;
+                        if (!phoneEl.value && data.phoneNumber) phoneEl.value = data.phoneNumber;
+                        hintEl.innerHTML = `<span class="text-success"><i class="bi bi-check-circle me-1"></i>Found: ${data.fullName}</span>`;
+                    } else {
+                        hintEl.textContent = 'New ITS number (will be saved to Patient Master)';
+                    }
+                } catch { }
+            }
+
+            document.getElementById('lookupVisitPatientBtn').addEventListener('click', () => {
+                lookupPatient(
+                    document.getElementById('visitItsInput').value,
+                    document.getElementById('visitNameInput'),
+                    document.getElementById('visitAgeInput'),
+                    document.getElementById('visitPhoneInput'),
+                    document.getElementById('visitPatientHint')
+                );
+            });
+            document.getElementById('visitItsInput').addEventListener('blur', () => {
+                lookupPatient(
+                    document.getElementById('visitItsInput').value,
+                    document.getElementById('visitNameInput'),
+                    document.getElementById('visitAgeInput'),
+                    document.getElementById('visitPhoneInput'),
+                    document.getElementById('visitPatientHint')
+                );
+            });
+
+            document.getElementById('lookupEventPatientBtn').addEventListener('click', () => {
+                lookupPatient(
+                    document.getElementById('eventItsInput').value,
+                    document.getElementById('eventNameInput'),
+                    document.getElementById('eventAgeInput'),
+                    document.getElementById('eventPhoneInput'),
+                    document.getElementById('eventPatientHint')
+                );
+            });
+            document.getElementById('eventItsInput').addEventListener('blur', () => {
+                lookupPatient(
+                    document.getElementById('eventItsInput').value,
+                    document.getElementById('eventNameInput'),
+                    document.getElementById('eventAgeInput'),
+                    document.getElementById('eventPhoneInput'),
+                    document.getElementById('eventPatientHint')
+                );
+            });
+
+            // Dynamic fields management
+            function reindexDynamicFields() {
+                const rows = dynamicFieldsContainer.querySelectorAll('.dynamic-field-row');
+                rows.forEach((row, idx) => {
+                    row.querySelector('.df-label').name = `DynamicFields[${idx}].FieldLabel`;
+                    row.querySelector('.df-type').name = `DynamicFields[${idx}].FieldType`;
+                    row.querySelector('.df-value').name = `DynamicFields[${idx}].FieldValue`;
+                    row.querySelector('.df-save').name = `DynamicFields[${idx}].SaveToEventTemplate`;
+                });
+            }
+
+            function addDynamicFieldRow(label = '', type = 'Text', value = '', isTemplateField = false) {
+                const col = document.createElement('div');
+                col.className = 'col-12 dynamic-field-row';
+                col.innerHTML = `
+                    <div class="card border shadow-none p-2 bg-white">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-md-4">
+                                <input type="text" class="form-control form-control-sm df-label" placeholder="Field Name (e.g. Blood Pressure)" value="${label}" required />
+                            </div>
+                            <div class="col-md-2">
+                                <select class="form-select form-select-sm df-type">
+                                    <option value="Text" ${type === 'Text' ? 'selected' : ''}>Text</option>
+                                    <option value="Number" ${type === 'Number' ? 'selected' : ''}>Number</option>
+                                    <option value="Date" ${type === 'Date' ? 'selected' : ''}>Date</option>
+                                    <option value="YesNo" ${type === 'YesNo' ? 'selected' : ''}>Yes / No</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control form-control-sm df-value" placeholder="Enter value" value="${value}" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-center justify-content-between gap-1">
+                                <div class="form-check mb-0" title="Save this field to Event Master for future entries">
+                                    <input class="form-check-input df-save" type="checkbox" value="true" ${isTemplateField ? '' : 'checked'} />
+                                    <label class="form-check-label small">Save</label>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-df-btn" title="Remove field">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const typeSelect = col.querySelector('.df-type');
+                const valInput = col.querySelector('.df-value');
+                function updateInputType() {
+                    if (typeSelect.value === 'Number') valInput.type = 'number';
+                    else if (typeSelect.value === 'Date') valInput.type = 'date';
+                    else valInput.type = 'text';
+                }
+                typeSelect.addEventListener('change', updateInputType);
+                updateInputType();
+
+                col.querySelector('.remove-df-btn').addEventListener('click', () => {
+                    col.remove();
+                    reindexDynamicFields();
+                });
+
+                dynamicFieldsContainer.appendChild(col);
+                reindexDynamicFields();
+            }
+
+            document.getElementById('addCustomFieldBtn').addEventListener('click', () => {
+                addDynamicFieldRow('', 'Text', '', false);
+            });
+
+            async function loadEventCustomFields(eventId) {
+                dynamicFieldsContainer.innerHTML = '';
+                if (!eventId) return;
+                try {
+                    const res = await fetch(`/Entries/GetEventFields?eventId=${eventId}`);
+                    const fields = await res.json();
+                    fields.forEach(f => addDynamicFieldRow(f.fieldLabel, f.fieldType, '', true));
+                } catch { }
+            }
+
+            eventDropdown.addEventListener('change', () => loadEventCustomFields(eventDropdown.value));
+            if (eventDropdown.value) {
+                loadEventCustomFields(eventDropdown.value);
+            }
+
+            // Quick Create Event
+            document.getElementById('saveQuickEventBtn').addEventListener('click', async () => {
+                const name = document.getElementById('qeName').value.trim();
+                const date = document.getElementById('qeDate').value;
+                const location = document.getElementById('qeLocation').value.trim();
+                const description = document.getElementById('qeDescription').value.trim();
+                if (!name) { alert('Please enter Event Name'); return; }
+
+                const res = await fetch('/Entries/QuickCreateEvent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ eventName: name, eventDate: date, location, description })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const opt = new Option(`${data.eventName} (${data.eventDate})`, data.id, true, true);
+                    eventDropdown.add(opt);
+                    bootstrap.Modal.getInstance(document.getElementById('quickEventModal')).hide();
+                    document.getElementById('qeName').value = '';
+                    document.getElementById('qeLocation').value = '';
+                    document.getElementById('qeDescription').value = '';
+                } else {
+                    alert('Could not create event.');
+                }
+            });
+
+            // Quick Create Bimari
+            document.getElementById('saveQuickBimariBtn').addEventListener('click', async () => {
+                const name = document.getElementById('qbName').value.trim();
+                const category = document.getElementById('qbCategory').value.trim();
+                if (!name) { alert('Please enter Bimari Name'); return; }
+
+                const res = await fetch('/Entries/QuickCreateBimari', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, category })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const bimariSelect = document.getElementById('bimariDropdown');
+                    const opt = new Option(data.name, data.id, true, true);
+                    bimariSelect.add(opt);
+                    bootstrap.Modal.getInstance(document.getElementById('quickBimariModal')).hide();
+                    document.getElementById('qbName').value = '';
+                }
+            });
+        })();
+    </script>
+}

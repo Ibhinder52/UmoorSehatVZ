@@ -1,0 +1,127 @@
+@model List<DoctorVisit>
+@{
+    ViewData["Title"] = "Doctor Visits";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-clipboard2-pulse text-success me-2"></i>Doctor Visits</h3>
+        <small class="text-muted">Weekly thrice clinic consultations, bimari records &amp; revisit tracking</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Reminders" class="btn btn-us-gold"><i class="bi bi-bell-fill me-1"></i>Revisit Reminders</a>
+        <a asp-controller="Entries" asp-action="Create" asp-route-type="DoctorVisit" class="btn btn-us-green">
+            <i class="bi bi-plus-circle me-1"></i>Add Doctor Visit
+        </a>
+    </div>
+</div>
+
+<div class="us-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Search Patient / ITS / Bimari</label>
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search name, ITS, bimari, remarks..." />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Revisit Filter</label>
+            <select name="revisitFilter" class="form-select">
+                <option value="">All Visits</option>
+                <option value="Yes" selected="@(ViewBag.RevisitFilter == "Yes")">Revisit = Yes</option>
+                <option value="PendingReminder" selected="@(ViewBag.RevisitFilter == "PendingReminder")">Reminder Pending</option>
+                <option value="SentReminder" selected="@(ViewBag.RevisitFilter == "SentReminder")">Reminder Sent</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">From Date</label>
+            <input type="date" name="fromDate" value="@ViewBag.FromDate" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">To Date</label>
+            <input type="date" name="toDate" value="@ViewBag.ToDate" class="form-control" />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-us-green w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+            <a asp-action="Index" class="btn btn-light border"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="us-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Patient &amp; ITS</th>
+                    <th>Age</th>
+                    <th>Doctor</th>
+                    <th>Bimari</th>
+                    <th>Remarks</th>
+                    <th>Revisit</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">No doctor visits found matching your filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var v in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap fw-semibold">@v.VisitDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <div class="fw-semibold">@v.PatientName</div>
+                                <small class="text-muted">ITS: @v.ItsNumber @(string.IsNullOrWhiteSpace(v.PhoneNumber) ? "" : $"• {v.PhoneNumber}")</small>
+                            </td>
+                            <td>@v.Age</td>
+                            <td>@(v.Doctor?.FullName ?? "-")</td>
+                            <td><span class="badge us-badge-green">@(v.BimariText ?? v.MedicalIssue?.Name ?? "-")</span></td>
+                            <td style="max-width: 220px;"><small class="text-muted">@v.Remarks</small></td>
+                            <td>
+                                @if (v.RevisitRequired)
+                                {
+                                    <div class="fw-semibold text-danger">Yes • @v.RevisitDate?.ToString("dd MMM yyyy")</div>
+                                    @if (v.RevisitCompleted)
+                                    {
+                                        <span class="badge bg-success">Completed</span>
+                                    }
+                                    else if (v.ReminderSent)
+                                    {
+                                        <span class="badge bg-info text-dark">Reminder Sent</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Reminder Pending</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary">No</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (v.RevisitRequired && !v.RevisitCompleted)
+                                {
+                                    <a asp-action="Reminders" class="btn btn-sm btn-us-gold" title="Send Revisit Reminder">
+                                        <i class="bi bi-bell"></i>
+                                    </a>
+                                }
+                                <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this visit record?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

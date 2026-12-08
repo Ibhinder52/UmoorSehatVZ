@@ -1,0 +1,150 @@
+@model List<DoctorVisit>
+@{
+    ViewData["Title"] = "Revisit Reminders";
+    var status = ViewBag.Status as string ?? "Pending";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-bell-fill text-warning me-2"></i>Revisit Reminders Center</h3>
+        <small class="text-muted">Send WhatsApp, SMS, or manual reminders to patients who need a follow-up visit</small>
+    </div>
+    <a asp-controller="Entries" asp-action="Create" asp-route-type="DoctorVisit" class="btn btn-us-green">
+        <i class="bi bi-plus-circle me-1"></i>New Doctor Visit
+    </a>
+</div>
+
+<ul class="nav nav-pills mb-4 gap-2">
+    <li class="nav-item">
+        <a class="nav-link @(status == "Pending" ? "active bg-success" : "bg-white border text-dark")" asp-action="Reminders" asp-route-status="Pending">Pending Reminders</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(status == "Overdue" ? "active bg-danger" : "bg-white border text-dark")" asp-action="Reminders" asp-route-status="Overdue">Overdue</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(status == "Sent" ? "active bg-success" : "bg-white border text-dark")" asp-action="Reminders" asp-route-status="Sent">Reminder Sent</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(status == "Completed" ? "active bg-success" : "bg-white border text-dark")" asp-action="Reminders" asp-route-status="Completed">Completed</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(status == "All" ? "active bg-success" : "bg-white border text-dark")" asp-action="Reminders" asp-route-status="All">All Revisits</a>
+    </li>
+</ul>
+
+@if (!Model.Any())
+{
+    <div class="us-card p-5 text-center text-muted">
+        <i class="bi bi-bell-slash fs-1 d-block mb-2 text-success"></i>
+        No revisit reminders in this category.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var v in Model)
+        {
+            var isOverdue = v.RevisitDate.HasValue && v.RevisitDate.Value.Date < DateTime.Today && !v.RevisitCompleted;
+            var cleanPhone = new string((v.PhoneNumber ?? "").Where(char.IsDigit).ToArray());
+            if (cleanPhone.Length == 10) cleanPhone = "91" + cleanPhone;
+            var reminderMessage = $"Assalamu Alaikum {v.PatientName} (ITS: {v.ItsNumber}), gentle reminder from Umoor Sehhat for your Doctor Revisit on {v.RevisitDate:dd MMM yyyy} regarding {(v.BimariText ?? "your health follow-up")}. Please visit the clinic on time.";
+            var waLink = !string.IsNullOrEmpty(cleanPhone)
+                ? $"https://wa.me/{cleanPhone}?text={Uri.EscapeDataString(reminderMessage)}"
+                : $"https://wa.me/?text={Uri.EscapeDataString(reminderMessage)}";
+
+            <div class="col-md-6">
+                <div class="us-card h-100 p-3 @(isOverdue ? "border-danger" : "")">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="fw-bold mb-0">@v.PatientName</h5>
+                            <small class="text-muted">ITS: @v.ItsNumber • Age: @v.Age @(string.IsNullOrWhiteSpace(v.PhoneNumber) ? "" : $"• 📞 {v.PhoneNumber}")</small>
+                        </div>
+                        @if (v.RevisitCompleted)
+                        {
+                            <span class="badge bg-success">Revisit Completed</span>
+                        }
+                        else if (isOverdue)
+                        {
+                            <span class="badge bg-danger">Overdue</span>
+                        }
+                        else if (v.ReminderSent)
+                        {
+                            <span class="badge bg-info text-dark">Sent (@v.ReminderChannel)</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        }
+                    </div>
+
+                    <div class="small mb-2">
+                        <div><strong>Revisit Date:</strong> <span class="@(isOverdue ? "text-danger fw-bold" : "text-success fw-bold")">@v.RevisitDate?.ToString("dd MMM yyyy")</span> (Last Visit: @v.VisitDate.ToString("dd MMM yyyy"))</div>
+                        <div><strong>Bimari:</strong> @(v.BimariText ?? v.MedicalIssue?.Name ?? "-")</div>
+                        @if (!string.IsNullOrWhiteSpace(v.Remarks))
+                        {
+                            <div class="text-muted"><strong>Remarks:</strong> @v.Remarks</div>
+                        }
+                        @if (v.ReminderSent && v.ReminderSentAt.HasValue)
+                        {
+                            <div class="text-success mt-1"><i class="bi bi-check2-all me-1"></i>Reminder sent on @v.ReminderSentAt.Value.ToString("dd MMM yyyy hh:mm tt") via @v.ReminderChannel</div>
+                        }
+                    </div>
+
+                    <div class="p-2 rounded bg-light border small mb-3">
+                        <div class="fw-semibold text-muted mb-1">Reminder Message Preview:</div>
+                        <div class="fst-italic text-dark">@reminderMessage</div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="@waLink" target="_blank" class="btn btn-sm btn-success">
+                            <i class="bi bi-whatsapp me-1"></i>Send WhatsApp
+                        </a>
+                        @if (!string.IsNullOrWhiteSpace(v.PhoneNumber))
+                        {
+                            <a href="sms:@v.PhoneNumber?body=@Uri.EscapeDataString(reminderMessage)" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-chat-dots me-1"></i>SMS
+                            </a>
+                        }
+                        <button type="button" class="btn btn-sm btn-outline-secondary copy-msg-btn" data-msg="@reminderMessage">
+                            <i class="bi bi-clipboard me-1"></i>Copy Text
+                        </button>
+
+                        @if (!v.ReminderSent)
+                        {
+                            <form asp-action="MarkReminderSent" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@v.Id" />
+                                <input type="hidden" name="channel" value="WhatsApp" />
+                                <button type="submit" class="btn btn-sm btn-us-gold">
+                                    <i class="bi bi-check-lg me-1"></i>Mark Sent
+                                </button>
+                            </form>
+                        }
+                        @if (!v.RevisitCompleted)
+                        {
+                            <form asp-action="MarkRevisitCompleted" method="post" class="d-inline ms-auto">
+                                <input type="hidden" name="id" value="@v.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-check2-circle me-1"></i>Done
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.copy-msg-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const msg = btn.getAttribute('data-msg');
+                await navigator.clipboard.writeText(msg);
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check me-1"></i>Copied!';
+                setTimeout(() => btn.innerHTML = old, 1500);
+            });
+        });
+    </script>
+}

@@ -1,0 +1,186 @@
+@model Doctor
+@{
+    ViewData["Title"] = "Add New Doctor";
+    var returnUrl = ViewBag.ReturnUrl as string;
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-9">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="~/images/logo.png" alt="Umoor Sehhat" style="height: 40px;" />
+                    <div>
+                        <h4 class="mb-0 fw-bold text-dark"><i class="bi bi-person-plus-fill text-success me-2"></i>Add New Doctor</h4>
+                        <small class="text-muted">Register a visiting doctor (weekly thrice OPD / specialist) and publish to Directory</small>
+                    </div>
+                </div>
+                <a href="@(!string.IsNullOrWhiteSpace(returnUrl) ? returnUrl : Url.Action("Index"))" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back
+                </a>
+            </div>
+
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="FullName" class="form-label fw-semibold">Doctor Full Name *</label>
+                            <input asp-for="FullName" class="form-control" placeholder="e.g. Dr. Juzer Bhai Lokhandwala" />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Specialization" class="form-label fw-semibold">Specialization *</label>
+                            <input asp-for="Specialization" class="form-control" list="specializationOptions" placeholder="e.g. General Physician" />
+                            <datalist id="specializationOptions">
+                                <option value="General Physician" />
+                                <option value="Family Medicine" />
+                                <option value="Pediatrician" />
+                                <option value="Cardiologist & Diabetologist" />
+                                <option value="Dentist" />
+                                <option value="Ophthalmologist (Eye)" />
+                                <option value="Orthopedic" />
+                                <option value="Gynecologist" />
+                                <option value="Dermatologist" />
+                                <option value="ENT Specialist" />
+                            </datalist>
+                            <span asp-validation-for="Specialization" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="PhoneNumber" class="form-label fw-semibold">Phone Number *</label>
+                            <input asp-for="PhoneNumber" id="docPhoneInput" class="form-control" placeholder="+91 98200 00000" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="WhatsAppNumber" class="form-label fw-semibold d-flex justify-content-between">
+                                <span>WhatsApp Number</span>
+                                <a href="javascript:void(0)" id="copyPhoneToWa" class="small text-success text-decoration-none">Same as Phone</a>
+                            </label>
+                            <input asp-for="WhatsAppNumber" id="docWaInput" class="form-control" placeholder="919820000000" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Email" class="form-label fw-semibold">Email (optional)</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="doctor@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Weekly Schedule Builder -->
+                        <div class="col-12">
+                            <div class="p-3 rounded-3 border bg-light">
+                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                    <label asp-for="VisitSchedule" class="form-label fw-bold text-success mb-0">
+                                        <i class="bi bi-calendar-week me-1"></i>Visit Schedule
+                                    </label>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn btn-xs btn-outline-success btn-sm preset-schedule-btn" data-days="Mon,Wed,Fri" data-label="Weekly Thrice">Mon/Wed/Fri (3x)</button>
+                                        <button type="button" class="btn btn-xs btn-outline-success btn-sm preset-schedule-btn" data-days="Tue,Thu,Sat" data-label="Weekly Thrice">Tue/Thu/Sat (3x)</button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary btn-sm" id="onCallPresetBtn">On-Call</button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    @foreach (var day in new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" })
+                                    {
+                                        <div class="form-check form-check-inline bg-white border rounded px-2 py-1 m-0">
+                                            <input class="form-check-input visit-day-chk" type="checkbox" value="@day" id="day_@day"
+                                                   @(day is "Mon" or "Wed" or "Fri" ? "checked" : "") />
+                                            <label class="form-check-label small fw-semibold" for="day_@day">@day</label>
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-4">
+                                        <input type="text" id="visitTimingInput" class="form-control form-control-sm" value="10:00 AM - 1:00 PM" placeholder="Timing (e.g. 10 AM - 1 PM)" />
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input asp-for="VisitSchedule" id="visitScheduleOutput" class="form-control fw-semibold" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="ClinicLocation" class="form-label fw-semibold">Clinic / Markaz Location</label>
+                            <input asp-for="ClinicLocation" class="form-control" placeholder="e.g. Umoor Sehhat Markaz Clinic" />
+                        </div>
+
+                        <div class="col-md-6 d-flex align-items-end gap-4 pb-2">
+                            <div class="form-check">
+                                <input asp-for="ShowInDirectory" class="form-check-input" />
+                                <label asp-for="ShowInDirectory" class="form-check-label fw-semibold">Show in Directory</label>
+                            </div>
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" />
+                                <label asp-for="IsActive" class="form-check-label fw-semibold">Active</label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Notes" class="form-label fw-semibold">Notes</label>
+                            <textarea asp-for="Notes" rows="2" class="form-control" placeholder="Consultation fee info, languages spoken, emergency availability..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a href="@(!string.IsNullOrWhiteSpace(returnUrl) ? returnUrl : Url.Action("Index"))" class="btn btn-light border px-4">Cancel</a>
+                        <button type="submit" class="btn btn-us-green px-4">
+                            <i class="bi bi-check-circle-fill me-1"></i>Save Doctor
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const phoneInput = document.getElementById('docPhoneInput');
+            const waInput = document.getElementById('docWaInput');
+            const dayChecks = document.querySelectorAll('.visit-day-chk');
+            const timingInput = document.getElementById('visitTimingInput');
+            const scheduleOutput = document.getElementById('visitScheduleOutput');
+
+            document.getElementById('copyPhoneToWa').addEventListener('click', () => {
+                const digits = phoneInput.value.replace(/\D/g, '');
+                waInput.value = digits.length === 10 ? '91' + digits : digits;
+            });
+
+            function updateScheduleText() {
+                const days = Array.from(dayChecks).filter(c => c.checked).map(c => c.value);
+                const timing = timingInput.value.trim();
+                const freqNote = days.length === 3 ? ' (Weekly Thrice)' : '';
+                if (days.length > 0) {
+                    scheduleOutput.value = days.join(', ') + freqNote + (timing ? ' • ' + timing : '');
+                }
+            }
+
+            dayChecks.forEach(c => c.addEventListener('change', updateScheduleText));
+            timingInput.addEventListener('input', updateScheduleText);
+
+            document.querySelectorAll('.preset-schedule-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const selected = btn.getAttribute('data-days').split(',');
+                    dayChecks.forEach(c => c.checked = selected.includes(c.value));
+                    updateScheduleText();
+                });
+            });
+
+            document.getElementById('onCallPresetBtn').addEventListener('click', () => {
+                dayChecks.forEach(c => c.checked = false);
+                scheduleOutput.value = 'On-Call & Emergency Availability';
+            });
+
+            updateScheduleText();
+        })();
+    </script>
+}

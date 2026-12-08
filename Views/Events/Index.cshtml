@@ -1,0 +1,74 @@
+@model List<UmoorEvent>
+@{
+    ViewData["Title"] = "Event Master";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-calendar-heart text-warning me-2"></i>Umoor Sehhat Event Master</h3>
+        <small class="text-muted">Create &amp; manage health camps, screening drives, custom fields &amp; participant entries</small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Entries" asp-action="Create" asp-route-type="UmoorSehhatEvent" class="btn btn-us-gold">
+            <i class="bi bi-person-plus me-1"></i>New Event Entry
+        </a>
+        <a asp-action="Create" class="btn btn-us-green"><i class="bi bi-plus-circle me-1"></i>Create Event</a>
+    </div>
+</div>
+
+<div class="us-card p-3 mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-md-10">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search event name, location, description..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-us-green w-100">Search</button>
+            <a asp-action="Index" class="btn btn-light border"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3">
+    @foreach (var ev in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="us-card h-100 p-3 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge us-badge-gold">@ev.Status</span>
+                    <span class="badge us-badge-green">@ev.Registrations.Count participants</span>
+                </div>
+                <h5 class="fw-bold mb-1">
+                    <a asp-action="Details" asp-route-id="@ev.Id" class="text-decoration-none text-dark">@ev.EventName</a>
+                </h5>
+                <div class="small text-muted mb-2">
+                    <div><i class="bi bi-calendar3 me-1"></i>@ev.EventDate.ToString("dd MMM yyyy")</div>
+                    @if (!string.IsNullOrWhiteSpace(ev.Location))
+                    {
+                        <div><i class="bi bi-geo-alt me-1"></i>@ev.Location</div>
+                    }
+                    @if (ev.LeadDoctor != null)
+                    {
+                        <div><i class="bi bi-person-badge me-1"></i>@ev.LeadDoctor.FullName</div>
+                    }
+                </div>
+                <p class="small text-secondary mb-3">@ev.Description</p>
+                @if (ev.CustomFields.Any())
+                {
+                    <div class="mb-3">
+                        @foreach (var cf in ev.CustomFields)
+                        {
+                            <span class="badge bg-light text-dark border me-1 mb-1">@cf.FieldLabel</span>
+                        }
+                    </div>
+                }
+                <div class="mt-auto d-flex gap-2 pt-2 border-top">
+                    <a asp-action="Details" asp-route-id="@ev.Id" class="btn btn-sm btn-us-green flex-grow-1">View Entries</a>
+                    <a asp-action="Edit" asp-route-id="@ev.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <form asp-action="Delete" asp-route-id="@ev.Id" method="post" onsubmit="return confirm('Delete this event and all its entries?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

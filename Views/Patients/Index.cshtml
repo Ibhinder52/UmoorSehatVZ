@@ -1,0 +1,71 @@
+@model List<Patient>
+@{
+    ViewData["Title"] = "Patient Details Master";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i>Patient Details Master</h3>
+        <small class="text-muted">Manage patient profiles, ITS numbers, medical history &amp; visit history</small>
+    </div>
+    <a asp-action="Create" class="btn btn-us-green"><i class="bi bi-person-plus me-1"></i>Register Patient</a>
+</div>
+
+<div class="us-card p-3 mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-md-10">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by Name, ITS Number, or Phone..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-us-green w-100">Search</button>
+            <a asp-action="Index" class="btn btn-light border"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="us-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ITS Number</th>
+                    <th>Name</th>
+                    <th>Age / Gender</th>
+                    <th>Phone</th>
+                    <th>Blood Group</th>
+                    <th>Visits / Events</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-success">@p.ItsNumber</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@p.Id" class="fw-semibold text-decoration-none text-dark">@p.FullName</a>
+                            @if (!string.IsNullOrWhiteSpace(p.Address))
+                            {
+                                <div><small class="text-muted">@p.Address</small></div>
+                            }
+                        </td>
+                        <td>@p.Age yrs @(!string.IsNullOrWhiteSpace(p.Gender) ? $"• {p.Gender}" : "")</td>
+                        <td>@p.PhoneNumber</td>
+                        <td>@(!string.IsNullOrWhiteSpace(p.BloodGroup) ? p.BloodGroup : "-")</td>
+                        <td>
+                            <span class="badge us-badge-green">@p.DoctorVisits.Count visits</span>
+                            <span class="badge us-badge-gold">@p.EventRegistrations.Count events</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-success" title="History"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this patient?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

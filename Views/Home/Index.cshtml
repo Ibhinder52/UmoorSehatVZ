@@ -1,0 +1,310 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="us-hero p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-md-auto text-center text-md-start">
+            <div class="bg-white p-2 rounded-4 shadow-sm d-inline-block border">
+                <img src="~/images/logo.png" alt="Umoor Sehhat" style="height: 76px; width: auto;" />
+            </div>
+        </div>
+        <div class="col-md">
+            <span class="badge us-badge-gold mb-2">Weekly Thrice Doctor Clinic &amp; Community Health Events</span>
+            <h2 class="fw-bold mb-1 text-dark">Umoor Sehhat Health Portal</h2>
+            <p class="text-muted mb-0">
+                Record Doctor Visits &amp; Umoor Sehhat Events, send revisit reminders, and manage Doctors &amp; Emergency Directory.
+            </p>
+        </div>
+        <div class="col-md-auto d-flex flex-wrap gap-2">
+            <a asp-controller="Entries" asp-action="Create" asp-route-type="DoctorVisit" class="btn btn-us-green px-3 py-2">
+                <i class="bi bi-clipboard2-plus me-1"></i>Add Doctor Visit
+            </a>
+            <a asp-controller="Entries" asp-action="Create" asp-route-type="UmoorSehhatEvent" class="btn btn-us-gold px-3 py-2">
+                <i class="bi bi-calendar-plus me-1"></i>Umoor Sehhat Event
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- KPI Summary Row -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="us-stat-card h-100 d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <div class="text-muted small fw-semibold">Visits This Month</div>
+                <div class="fs-2 fw-bold text-success lh-sm my-1">@Model.TotalVisitsThisMonth</div>
+                <a asp-controller="Visits" asp-action="Index" class="small text-decoration-none text-success fw-medium">View all visits &rarr;</a>
+            </div>
+            <span class="us-stat-icon bg-success-subtle text-success"><i class="bi bi-clipboard2-pulse"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="us-stat-card @(Model.OverdueRemindersCount > 0 ? "danger" : "gold") h-100 d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <div class="text-muted small fw-semibold">Pending Reminders</div>
+                <div class="fs-2 fw-bold @(Model.OverdueRemindersCount > 0 ? "text-danger" : "text-warning") lh-sm my-1">@Model.PendingRemindersCount</div>
+                <a asp-controller="Visits" asp-action="Reminders" class="small text-decoration-none text-dark fw-medium">
+                    @(Model.OverdueRemindersCount > 0 ? $"{Model.OverdueRemindersCount} overdue • " : "")Send reminders &rarr;
+                </a>
+            </div>
+            <span class="us-stat-icon @(Model.OverdueRemindersCount > 0 ? "bg-danger-subtle text-danger" : "bg-warning-subtle text-warning")">
+                <i class="bi bi-bell-fill"></i>
+            </span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="us-stat-card h-100 d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <div class="text-muted small fw-semibold">Registered Patients</div>
+                <div class="fs-2 fw-bold text-dark lh-sm my-1">@Model.TotalPatients</div>
+                <a asp-controller="Patients" asp-action="Index" class="small text-decoration-none text-success fw-medium">Patient Master &rarr;</a>
+            </div>
+            <span class="us-stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="us-stat-card gold h-100 d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <div class="text-muted small fw-semibold">Doctors &amp; Emergency</div>
+                <div class="fs-2 fw-bold text-dark lh-sm my-1">@Model.TotalDoctors <span class="fs-6 text-muted fw-normal">/ @Model.EmergencyContactsCount lines</span></div>
+                <a asp-controller="Directory" asp-action="Index" class="small text-decoration-none text-success fw-medium">Open Directory &rarr;</a>
+            </div>
+            <span class="us-stat-icon bg-danger-subtle text-danger"><i class="bi bi-telephone-plus-fill"></i></span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="row g-4">
+    <!-- Left Column: Revisit Reminders & Recent Visits -->
+    <div class="col-lg-7 d-flex flex-column gap-4">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-bell-fill text-warning me-2"></i>Upcoming &amp; Due Revisit Reminders</h5>
+                    <small class="text-muted">Patients marked Revisit = Yes awaiting follow-up</small>
+                </div>
+                <a asp-controller="Visits" asp-action="Reminders" class="btn btn-sm btn-outline-us-green">All Reminders</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.UpcomingRevisits.Any())
+                {
+                    <div class="p-4 text-center text-muted">
+                        <i class="bi bi-check2-circle fs-2 d-block mb-2 text-success"></i>
+                        No pending revisits right now.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Bimari</th>
+                                    <th>Revisit Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in Model.UpcomingRevisits)
+                                {
+                                    var isOverdue = v.RevisitDate.HasValue && v.RevisitDate.Value.Date < DateTime.Today;
+                                    var isToday = v.RevisitDate.HasValue && v.RevisitDate.Value.Date == DateTime.Today;
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@v.PatientName</div>
+                                            <small class="text-muted">ITS: @v.ItsNumber @(string.IsNullOrWhiteSpace(v.PhoneNumber) ? "" : $"• {v.PhoneNumber}")</small>
+                                        </td>
+                                        <td><span class="badge us-badge-green">@(v.BimariText ?? v.MedicalIssue?.Name ?? "-")</span></td>
+                                        <td class="text-nowrap">
+                                            <span class="fw-semibold @(isOverdue ? "text-danger" : isToday ? "text-warning" : "text-dark")">
+                                                @v.RevisitDate?.ToString("dd MMM yyyy")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @if (v.ReminderSent)
+                                            {
+                                                <span class="badge bg-success-subtle text-success">Reminder Sent</span>
+                                            }
+                                            else if (isOverdue)
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger">Overdue</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-warning-subtle text-dark">Pending</span>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            <a asp-controller="Visits" asp-action="Reminders" class="btn btn-sm btn-us-green">
+                                                <i class="bi bi-send me-1"></i>Remind
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-success me-2"></i>Recent Doctor Visits</h5>
+                    <small class="text-muted">Latest clinic consultations recorded</small>
+                </div>
+                <a asp-controller="Visits" asp-action="Index" class="btn btn-sm btn-outline-us-green">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.RecentVisits.Any())
+                {
+                    <div class="p-4 text-center text-muted">No visits recorded yet.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Bimari</th>
+                                    <th>Doctor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rv in Model.RecentVisits)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap small text-muted fw-semibold">@rv.VisitDate.ToString("dd MMM")</td>
+                                        <td>
+                                            <div class="fw-semibold">@rv.PatientName</div>
+                                            <small class="text-muted">ITS: @rv.ItsNumber • @rv.Age yrs</small>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border">@(rv.BimariText ?? rv.MedicalIssue?.Name ?? "-")</span></td>
+                                        <td class="small">@(rv.Doctor?.FullName ?? "-")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Weekly Doctor Schedule & Umoor Sehhat Events -->
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-calendar2-week text-success me-2"></i>Weekly Doctor Schedule</h5>
+                    <small class="text-muted">Doctors visiting weekly thrice &amp; specialists</small>
+                </div>
+                <div class="d-flex gap-1">
+                    <a asp-controller="Doctors" asp-action="Create" asp-route-returnUrl="/" class="btn btn-sm btn-us-green">
+                        <i class="bi bi-plus-lg me-1"></i>Add
+                    </a>
+                    <a asp-controller="Directory" asp-action="Index" class="btn btn-sm btn-outline-us-green">Directory</a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (!Model.WeeklyDoctors.Any())
+                {
+                    <div class="text-center text-muted py-3">No doctors added yet.</div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var doc in Model.WeeklyDoctors)
+                        {
+                            var initials = string.Concat(doc.FullName
+                                .Replace("Dr.", "", StringComparison.OrdinalIgnoreCase)
+                                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                .Take(2)
+                                .Select(s => char.ToUpperInvariant(s[0])));
+                            var waPhone = new string((doc.WhatsAppNumber ?? doc.PhoneNumber).Where(char.IsDigit).ToArray());
+
+                            <div class="us-list-item d-flex align-items-start gap-3">
+                                <div class="us-doc-avatar">@(string.IsNullOrEmpty(initials) ? "DR" : initials)</div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="fw-bold text-dark text-truncate">@doc.FullName</div>
+                                    <div class="small text-muted mb-1">@doc.Specialization</div>
+                                    <span class="badge us-badge-green text-wrap text-start">
+                                        <i class="bi bi-clock me-1"></i>@doc.VisitSchedule
+                                    </span>
+                                </div>
+                                <div class="d-flex flex-column gap-1 flex-shrink-0">
+                                    <a href="tel:@doc.PhoneNumber" class="btn btn-sm btn-light border" title="Call @doc.PhoneNumber">
+                                        <i class="bi bi-telephone-fill text-success"></i>
+                                    </a>
+                                    @if (!string.IsNullOrEmpty(waPhone))
+                                    {
+                                        <a href="https://wa.me/@waPhone" target="_blank" class="btn btn-sm btn-light border" title="WhatsApp">
+                                            <i class="bi bi-whatsapp text-success"></i>
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-calendar-heart text-warning me-2"></i>Umoor Sehhat Events</h5>
+                    <small class="text-muted">Upcoming &amp; active community health camps</small>
+                </div>
+                <div class="d-flex gap-1">
+                    <a asp-controller="Events" asp-action="Create" class="btn btn-sm btn-us-gold">
+                        <i class="bi bi-plus-lg me-1"></i>New
+                    </a>
+                    <a asp-controller="Events" asp-action="Index" class="btn btn-sm btn-outline-us-green">Event Master</a>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (!Model.UpcomingEvents.Any())
+                {
+                    <div class="text-center text-muted py-3">No events created yet.</div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-2">
+                        @foreach (var ev in Model.UpcomingEvents)
+                        {
+                            <div class="us-list-item d-flex align-items-center gap-3">
+                                <div class="us-date-chip">
+                                    <div class="month">@ev.EventDate.ToString("MMM")</div>
+                                    <div class="day">@ev.EventDate.ToString("dd")</div>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <a asp-controller="Events" asp-action="Details" asp-route-id="@ev.Id" class="fw-bold text-decoration-none text-dark d-block text-truncate">
+                                        @ev.EventName
+                                    </a>
+                                    <div class="small text-muted text-truncate">
+                                        <i class="bi bi-geo-alt me-1"></i>@(string.IsNullOrWhiteSpace(ev.Location) ? "Umoor Sehhat Markaz" : ev.Location)
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                                    <span class="badge us-badge-green">@ev.Registrations.Count entries</span>
+                                    <a asp-controller="Entries" asp-action="Create" asp-route-type="UmoorSehhatEvent" asp-route-eventId="@ev.Id" class="small text-decoration-none text-success fw-semibold">
+                                        + Entry
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

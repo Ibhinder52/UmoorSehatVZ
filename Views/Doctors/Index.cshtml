@@ -1,0 +1,65 @@
+@model List<Doctor>
+@{
+    ViewData["Title"] = "Doctor Master";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-person-badge text-success me-2"></i>Doctor Master</h3>
+        <small class="text-muted">Manage visiting doctors (weekly thrice schedule) &amp; specialists</small>
+    </div>
+    <a asp-action="Create" class="btn btn-us-green"><i class="bi bi-plus-circle me-1"></i>Add Doctor</a>
+</div>
+
+<div class="us-card p-3 mb-3">
+    <form method="get" class="row g-2">
+        <div class="col-md-10">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search doctor name, specialization, schedule..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-us-green w-100">Search</button>
+            <a asp-action="Index" class="btn btn-light border"><i class="bi bi-x-lg"></i></a>
+        </div>
+    </form>
+</div>
+
+<div class="us-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Doctor Name</th>
+                    <th>Specialization</th>
+                    <th>Phone</th>
+                    <th>Visit Schedule</th>
+                    <th>Directory</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@d.FullName</td>
+                        <td>@d.Specialization</td>
+                        <td>@d.PhoneNumber</td>
+                        <td><small class="text-success fw-semibold">@d.VisitSchedule</small></td>
+                        <td>@(d.ShowInDirectory ? "Visible" : "Hidden")</td>
+                        <td>
+                            <span class="badge @(d.IsActive ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
+                                @(d.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" onsubmit="return confirm('Remove this doctor?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

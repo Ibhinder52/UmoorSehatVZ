@@ -1,0 +1,112 @@
+@model Patient
+@{
+    ViewData["Title"] = $"Patient - {Model.FullName}";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">@Model.FullName</h3>
+        <span class="badge us-badge-green">ITS: @Model.ItsNumber</span>
+        <span class="badge bg-light text-dark border ms-1">Age: @Model.Age</span>
+        @if (!string.IsNullOrWhiteSpace(Model.BloodGroup))
+        {
+            <span class="badge bg-danger-subtle text-danger ms-1">Blood: @Model.BloodGroup</span>
+        }
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><i class="bi bi-pencil me-1"></i>Edit Patient</a>
+        <a asp-action="Index" class="btn btn-light border">Back to Patients</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="us-card p-3 h-100">
+            <h6 class="fw-bold text-success border-bottom pb-2">Patient Profile</h6>
+            <div class="small mb-2"><strong>Phone:</strong> @(Model.PhoneNumber ?? "-")</div>
+            <div class="small mb-2"><strong>Gender:</strong> @(Model.Gender ?? "-")</div>
+            <div class="small mb-2"><strong>Address:</strong> @(Model.Address ?? "-")</div>
+            <div class="small mb-2"><strong>Chronic / Allergies:</strong> @(Model.MedicalHistory ?? "-")</div>
+            <div class="small"><strong>Emergency Contact:</strong> @(Model.EmergencyContactName ?? "-") @(Model.EmergencyContactPhone ?? "")</div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="us-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <h6 class="fw-bold text-success mb-0">Doctor Visit History (@Model.DoctorVisits.Count)</h6>
+                <a asp-controller="Entries" asp-action="Create" asp-route-type="DoctorVisit" class="btn btn-sm btn-us-green">+ New Visit</a>
+            </div>
+            @if (!Model.DoctorVisits.Any())
+            {
+                <p class="text-muted small mb-0">No doctor visits recorded yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Doctor</th>
+                                <th>Bimari</th>
+                                <th>Remarks</th>
+                                <th>Revisit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var v in Model.DoctorVisits.OrderByDescending(x => x.VisitDate))
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@v.VisitDate.ToString("dd MMM yyyy")</td>
+                                    <td>@(v.Doctor?.FullName ?? "-")</td>
+                                    <td>@(v.BimariText ?? v.MedicalIssue?.Name ?? "-")</td>
+                                    <td><small>@v.Remarks</small></td>
+                                    <td>@(v.RevisitRequired ? $"Yes ({v.RevisitDate:dd MMM})" : "No")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="us-card p-3">
+    <h6 class="fw-bold text-success border-bottom pb-2 mb-2">Umoor Sehhat Event Participation (@Model.EventRegistrations.Count)</h6>
+    @if (!Model.EventRegistrations.Any())
+    {
+        <p class="text-muted small mb-0">No event entries recorded for this patient.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Event</th>
+                        <th>Description</th>
+                        <th>Custom Fields</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.EventRegistrations.OrderByDescending(x => x.EntryDate))
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.EntryDate.ToString("dd MMM yyyy")</td>
+                            <td class="fw-semibold">@r.UmoorEvent?.EventName</td>
+                            <td>@r.Description</td>
+                            <td>
+                                @foreach (var fv in r.CustomFieldValues)
+                                {
+                                    <span class="badge bg-light text-dark border me-1">@fv.FieldLabel: @fv.FieldValue</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

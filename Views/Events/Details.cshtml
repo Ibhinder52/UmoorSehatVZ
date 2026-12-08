@@ -1,0 +1,92 @@
+@model UmoorEvent
+@{
+    ViewData["Title"] = Model.EventName;
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">@Model.EventName</h3>
+        <div class="text-muted small">
+            <i class="bi bi-calendar3 me-1"></i>@Model.EventDate.ToString("dd MMM yyyy")
+            @(string.IsNullOrWhiteSpace(Model.Location) ? "" : $" • {Model.Location}")
+            @(Model.LeadDoctor != null ? $" • Lead: {Model.LeadDoctor.FullName}" : "")
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Entries" asp-action="Create" asp-route-type="UmoorSehhatEvent" asp-route-eventId="@Model.Id" class="btn btn-us-green">
+            <i class="bi bi-plus-circle me-1"></i>Add Participant Entry
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Edit Event</a>
+        <a asp-action="Index" class="btn btn-light border">All Events</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Model.Description))
+{
+    <div class="us-card p-3 mb-3">
+        <div class="small text-secondary">@Model.Description</div>
+    </div>
+}
+
+<div class="us-card">
+    <div class="us-card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-bold">Event Entries (@Model.Registrations.Count)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>ITS No</th>
+                    <th>Age</th>
+                    <th>Description</th>
+                    <th>Custom Fields</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Registrations.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">No entries recorded for this event yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var r in Model.Registrations)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@r.EntryDate.ToString("dd MMM yyyy")</td>
+                            <td class="fw-semibold">
+                                @r.Name
+                                @if (!string.IsNullOrWhiteSpace(r.PhoneNumber))
+                                {
+                                    <div><small class="text-muted">@r.PhoneNumber</small></div>
+                                }
+                            </td>
+                            <td>@r.ItsNumber</td>
+                            <td>@r.Age</td>
+                            <td>@r.Description</td>
+                            <td>
+                                @foreach (var fv in r.CustomFieldValues)
+                                {
+                                    <span class="badge bg-light text-dark border me-1 mb-1">
+                                        <strong>@fv.FieldLabel:</strong> @fv.FieldValue
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="DeleteEntry" method="post" onsubmit="return confirm('Delete this entry?');">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="eventId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
