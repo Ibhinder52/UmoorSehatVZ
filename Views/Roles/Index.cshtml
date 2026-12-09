@@ -1,0 +1,71 @@
+@model List<AppRole>
+@using UmoorSehat.Services
+@{
+    ViewData["Title"] = "Role & Page Access";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0"><i class="bi bi-shield-lock text-success me-2"></i>Role &amp; Page Access</h3>
+        <small class="text-muted">Create roles and choose which pages each role can open</small>
+    </div>
+    <a asp-action="Create" class="btn btn-us-green"><i class="bi bi-plus-circle me-1"></i>Add Role</a>
+</div>
+
+<div class="us-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Description</th>
+                    <th>Page Access</th>
+                    <th>Users</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            @r.Name
+                            @if (r.IsSystem)
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">System</span>
+                            }
+                        </td>
+                        <td><small class="text-muted">@r.Description</small></td>
+                        <td>
+                            @if (r.IsSystem)
+                            {
+                                <span class="badge bg-success">All pages</span>
+                            }
+                            else if (r.RoleMenus.Count == 0)
+                            {
+                                <small class="text-muted">No pages</small>
+                            }
+                            else
+                            {
+                                foreach (var rm in r.RoleMenus.OrderBy(x => x.Menu!.SortOrder))
+                                {
+                                    <span class="badge bg-light text-dark border me-1 mb-1">@rm.Menu!.Title</span>
+                                }
+                            }
+                        </td>
+                        <td>@r.UserRoles.Count</td>
+                        <td class="text-end text-nowrap">
+                            @if (!r.IsSystem)
+                            {
+                                <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this role?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

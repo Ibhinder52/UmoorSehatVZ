@@ -1,0 +1,78 @@
+@model RoleFormViewModel
+@using UmoorSehat.Services
+@{
+    var isEdit = Model.Id != 0;
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <div class="us-card">
+            <div class="us-card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-bold">
+                    <i class="bi bi-shield-lock text-success me-2"></i>@(isEdit ? "Edit Role" : "Add Role")
+                </h4>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Back</a>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+                    @if (isEdit)
+                    {
+                        <input type="hidden" asp-for="Id" />
+                    }
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <label asp-for="Name" class="form-label fw-semibold"></label>
+                            <input asp-for="Name" class="form-control" placeholder="e.g. Receptionist" />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-7">
+                            <label asp-for="Description" class="form-label fw-semibold"></label>
+                            <input asp-for="Description" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">Page Access</h6>
+                        <div class="small">
+                            <a href="javascript:void(0)" id="selectAllPages" class="text-success text-decoration-none me-2">Select all</a>
+                            <a href="javascript:void(0)" id="clearAllPages" class="text-secondary text-decoration-none">Clear</a>
+                        </div>
+                    </div>
+
+                    @foreach (var group in ((List<Menu>)ViewBag.Menus).GroupBy(p => p.GroupName))
+                    {
+                        <div class="border rounded-3 p-3 mb-3 bg-light">
+                            <div class="fw-semibold text-success mb-2">@group.Key</div>
+                            <div class="row g-2">
+                                @foreach (var p in group)
+                                {
+                                    <div class="col-md-6">
+                                        <div class="form-check">
+                                            <input class="form-check-input page-chk" type="checkbox" name="SelectedMenuIds" value="@p.Id"
+                                                   id="pg_@p.Id" @(Model.SelectedMenuIds.Contains(p.Id) ? "checked" : "") />
+                                            <label class="form-check-label" for="pg_@p.Id"><i class="bi @p.Icon me-1"></i>@p.Title</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a asp-action="Index" class="btn btn-light border px-4">Cancel</a>
+                        <button type="submit" class="btn btn-us-green px-4"><i class="bi bi-check-circle-fill me-1"></i>Save Role</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('selectAllPages').addEventListener('click', () =>
+        document.querySelectorAll('.page-chk').forEach(c => c.checked = true));
+    document.getElementById('clearAllPages').addEventListener('click', () =>
+        document.querySelectorAll('.page-chk').forEach(c => c.checked = false));
+</script>

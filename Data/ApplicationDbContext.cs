@@ -20,9 +20,53 @@ public class ApplicationDbContext : DbContext
     public DbSet<EventRegistration> EventRegistrations => Set<EventRegistration>();
     public DbSet<EventRegistrationFieldValue> EventRegistrationFieldValues => Set<EventRegistrationFieldValue>();
 
+    public DbSet<AppRole> AppRoles => Set<AppRole>();
+    public DbSet<AppUser> AppUsers => Set<AppUser>();
+    public DbSet<Menu> Menus => Set<Menu>();
+    public DbSet<RoleMenu> RoleMenus => Set<RoleMenu>();
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<AppRole>(entity =>
+        {
+            entity.ToTable("Roles");
+            entity.HasIndex(r => r.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<AppUser>(entity =>
+        {
+            entity.ToTable("Users");
+            entity.HasIndex(u => u.UserName).IsUnique();
+        });
+
+        modelBuilder.Entity<Menu>(entity =>
+        {
+            entity.ToTable("Menus");
+            entity.HasIndex(m => m.Key).IsUnique();
+        });
+
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            entity.ToTable("UserRoles");
+            entity.HasIndex(x => new { x.UserId, x.RoleId }).IsUnique();
+            entity.HasOne(x => x.User).WithMany(u => u.UserRoles)
+                  .HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.Role).WithMany(r => r.UserRoles)
+                  .HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RoleMenu>(entity =>
+        {
+            entity.ToTable("RoleMenus");
+            entity.HasIndex(x => new { x.RoleId, x.MenuId }).IsUnique();
+            entity.HasOne(x => x.Role).WithMany(r => r.RoleMenus)
+                  .HasForeignKey(x => x.RoleId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(x => x.Menu).WithMany(m => m.RoleMenus)
+                  .HasForeignKey(x => x.MenuId).OnDelete(DeleteBehavior.Cascade);
+        });
 
         modelBuilder.Entity<Patient>(entity =>
         {
